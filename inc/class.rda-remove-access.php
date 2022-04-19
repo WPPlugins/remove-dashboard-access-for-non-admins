@@ -30,6 +30,7 @@ class RDA_Remove_Access {
 	 * RDA Remove Access Init
 	 *
 	 * @since 1.0
+	 * @since 1.1.3 Moved `is_user_allowed()` to the {@see 'init'} hook.
 	 *
 	 * @param string $capability Capability passed from RDA_Options instance.
 	 * @param array $settings Settings array passed from RDA_Options instance.
@@ -43,7 +44,7 @@ class RDA_Remove_Access {
 
 		$this->settings = $settings;
 
-		add_action( 'plugins_loaded', array( $this, 'is_user_allowed' ) );
+		add_action( 'init', array( $this, 'is_user_allowed' ) );
 	}
 
 	/**
@@ -86,7 +87,9 @@ class RDA_Remove_Access {
 		/** @global array $menu */
 		global $menu;
 
-		$menu_ids = array();
+		if ( ! $menu || ! is_array( $menu ) ) {
+			return;
+		}
 
 		// Gather menu IDs (minus profile.php).
 		foreach ( $menu as $index => $values ) {
@@ -112,7 +115,7 @@ class RDA_Remove_Access {
 		/** @global string $pagenow */
 		global $pagenow;
 
-		if ( 'profile.php' != $pagenow || ! $this->settings['enable_profile'] ) {
+		if ( ( $pagenow && 'profile.php' !== $pagenow ) || ( defined( 'IS_PROFILE_PAGE' ) && ! IS_PROFILE_PAGE ) || ! $this->settings['enable_profile'] ) {
 			wp_redirect( $this->settings['redirect_url'] );
 			exit;
 		}
